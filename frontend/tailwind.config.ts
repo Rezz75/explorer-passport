@@ -11,7 +11,6 @@ const config: Config = {
       colors: {
         kertas: "var(--kertas)",
         lembar: "var(--lembar)",
-        lembar: "var(--lembar)",
         tinta: "var(--tinta)",
         samudra: "var(--samudra)",
         "samudra-2": "var(--samudra-2)",
