@@ -1,0 +1,138 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --samudra: #0b1f3a; /* sampul paspor */
+  --samudra-2: #142d52;
+  --kertas: #eef2f1; /* halaman */
+  --lembar: #ffffff;
+  --tinta: #0b1f3a;
+  --redup: #46566c;
+  --garis: #d3dcdc;
+  --emas: #f4b400; /* timbul emas di sampul */
+  --emas-tua: #8a6200; /* emas yang terbaca di atas terang */
+  --tipis: #e2e9e8;
+  --tech: #2446d6; /* tinta stempel */
+  --tech-muda: #e3e9fd;
+  --lang: #0a7d6e;
+  --lang-muda: #d6f0eb;
+  --lead: #c8421a;
+  --lead-muda: #fbe3da;
+  color-scheme: light;
+}
+
+html {
+  scroll-padding-top: 5rem;
+}
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+body {
+  background: var(--kertas);
+  color: var(--tinta);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-judul), var(--font-isi), system-ui, sans-serif;
+  letter-spacing: -0.015em;
+  line-height: 1.12;
+  font-weight: 700;
+}
+
+a {
+  color: inherit;
+}
+
+/* fokus keyboard selalu terlihat */
+:focus-visible {
+  outline: 3px solid var(--emas);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.di-samudra :focus-visible {
+  outline-color: #ffffff;
+}
+
+@layer components {
+  .wadah {
+    @apply mx-auto w-full max-w-[72rem] px-4 sm:px-6;
+  }
+  .teks-redup {
+    color: var(--redup);
+  }
+
+  .tombol {
+    @apply inline-flex min-h-[2.75rem] items-center justify-center gap-2 rounded-full px-5 py-2.5 text-[0.95rem] font-semibold no-underline transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .tombol-utama {
+    @apply bg-samudra text-white hover:bg-samudra-2;
+  }
+  .tombol-emas {
+    @apply bg-emas text-samudra hover:bg-[#ffc933];
+  }
+  .tombol-garis {
+    @apply border-2 border-samudra bg-transparent text-samudra hover:bg-samudra hover:text-white;
+  }
+  .di-samudra .tombol-garis {
+    @apply border-white text-white hover:bg-white hover:text-samudra;
+  }
+
+  .input {
+    @apply min-h-[2.75rem] w-full rounded-lg border-2 border-[var(--garis)] bg-white px-3.5 py-2 text-[1rem] text-tinta placeholder:text-[#6b7a8c] transition-colors focus:border-samudra focus:outline-none focus-visible:outline-none;
+  }
+  .input:focus-visible {
+    box-shadow: 0 0 0 3px var(--emas);
+  }
+  .label {
+    @apply mb-1.5 block text-sm font-semibold;
+  }
+
+  /* tiket misi: lekuk di sisi kiri dan kanan seperti sobekan tiket */
+  .tiket {
+    position: relative;
+    background: var(--lembar);
+    border: 1px solid var(--garis);
+    border-radius: 0.6rem;
+    -webkit-mask: radial-gradient(circle 0.55rem at 0 4.6rem, #0000 98%, #000) left / 51% 100% no-repeat,
+      radial-gradient(circle 0.55rem at 100% 4.6rem, #0000 98%, #000) right / 51% 100% no-repeat;
+    mask: radial-gradient(circle 0.55rem at 0 4.6rem, #0000 98%, #000) left / 51% 100% no-repeat,
+      radial-gradient(circle 0.55rem at 100% 4.6rem, #0000 98%, #000) right / 51% 100% no-repeat;
+  }
+  .garis-sobek {
+    border-top: 2px dashed var(--garis);
+  }
+
+  .lencana {
+    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[0.8rem] font-bold;
+  }
+}
+
+/* kurangi gerak: matikan animasi dan transisi */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.stempel-tinta {
+  mix-blend-mode: multiply;
+}
