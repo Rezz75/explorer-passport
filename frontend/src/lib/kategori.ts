@@ -10,4 +10,4 @@ export const WARNA: Record<Kategori, { tinta: string; muda: string; kelas: strin
 };
 
 export const KESULITAN: Kesulitan[] = ["MUDAH", "SEDANG", "SULIT"];
-export const TITIK: Record<Kesulitan, number> = { MUDAH: 1, SEDANG: 2, SULIT: 3 };
+export const TITIK: Record<Kesulitan, 1 | 2 | 3> = { MUDAH: 1, SEDANG: 2, SULIT: 3 };

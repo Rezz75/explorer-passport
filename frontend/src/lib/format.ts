@@ -11,7 +11,7 @@ export const tanggalPendek = (iso: string, b: KodeBahasa) =>
 export const angka = (n: number, b: KodeBahasa) => n.toLocaleString(lokal(b));
 
 // "<judul>Id"/"<judul>En" dipilih sesuai bahasa antarmuka
-export function pilih<T extends Record<string, unknown>>(o: T, dasar: string, b: KodeBahasa): string {
+export function pilih<T extends object>(o: T, dasar: string, b: KodeBahasa): string {
   const kunci = `${dasar}${b === "id" ? "Id" : "En"}`;
-  return String(o[kunci] ?? "");
+  return String((o as Record<string, unknown>)[kunci] ?? "");
 }

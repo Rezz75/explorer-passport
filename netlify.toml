@@ -1,0 +1,11 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+# The Next.js app lives in frontend/; the repo root also holds the Google Apps Script backend.
+[build]
+  base = "frontend"
+  # Install from the lockfile first: some builds (e.g. CLI deploys) skip the automatic install step.
+  command = "npm ci && npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
