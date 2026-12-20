@@ -44,7 +44,7 @@ function DaftarMisi() {
       if (waktu === "20" && m.menit > 20) return false;
       if (waktu === "45" && (m.menit <= 20 || m.menit > 45)) return false;
       if (waktu === "46" && m.menit <= 45) return false;
-      if (kata && !`${pilih(m, "judul", bahasa)} ${pilih(m, "ringkas", bahasa)}`.toLowerCase().includes(kata)) return false;
+      if (kata && !`${pilih({ ...m }, "judul", bahasa)} ${pilih({ ...m }, "ringkas", bahasa)}`.toLowerCase().includes(kata)) return false;
       return true;
     });
   }, [misi.data, kategori, tingkat, waktu, q, bahasa]);

@@ -113,11 +113,11 @@ export default function DetailMisi() {
       <div className="mt-6 grid gap-10 lg:grid-cols-[1fr_22rem]">
         <article>
           <LencanaKategori kategori={m.kategori} />
-          <h1 className="mt-3 text-3xl sm:text-4xl">{pilih(m, "judul", bahasa)}</h1>
-          <p className="teks-redup mt-3 max-w-2xl text-lg">{pilih(m, "ringkas", bahasa)}</p>
+          <h1 className="mt-3 text-3xl sm:text-4xl">{pilih({ ...m }, "judul", bahasa)}</h1>
+          <p className="teks-redup mt-3 max-w-2xl text-lg">{pilih({ ...m }, "ringkas", bahasa)}</p>
 
           <h2 className="mt-10 text-2xl">{t("detail.tujuan")}</h2>
-          <p className="mt-2 max-w-2xl">{pilih(m, "tujuan", bahasa)}</p>
+          <p className="mt-2 max-w-2xl">{pilih({ ...m }, "tujuan", bahasa)}</p>
 
           <div className="mt-10 flex flex-wrap items-end justify-between gap-2">
             <h2 className="text-2xl">{t("detail.langkah")}</h2>
@@ -156,7 +156,7 @@ export default function DetailMisi() {
               </div>
               <dl className="mt-4 space-y-1.5 text-[0.95rem]">
                 <div className="flex justify-between"><dt className="text-redup">{t("misi.waktu")}</dt><dd className="font-bold">{m.menit} {t("umum.menit")}</dd></div>
-                <div className="flex justify-between"><dt className="text-redup">{t("misi.tingkat")}</dt><dd className="inline-flex items-center gap-2 font-bold"><TitikKesulitan tingkat={TITIK[m.kesulitan]} />{t(`sulit.${m.kesulitan}`)}</dd></div>
+                <TitikKesulitan tingkat={TITIK[m.kesulitan] as 1 | 2 | 3} />
                 <div className="flex justify-between"><dt className="text-redup">{t("misi.selesaiOleh")}</dt><dd className="font-bold">{m.selesai}</dd></div>
               </dl>
             </div>
@@ -202,7 +202,7 @@ export default function DetailMisi() {
         </aside>
       </div>
 
-      {hasil && <StempelBerhasil hasil={hasil} kategori={m.kategori} judul={pilih(m, "judul", bahasa)} onTutup={tutupHasil} />}
+      {hasil && <StempelBerhasil hasil={hasil} kategori={m.kategori} judul={pilih({ ...m }, "judul", bahasa)} onTutup={tutupHasil} />}
     </div>
   );
 }
