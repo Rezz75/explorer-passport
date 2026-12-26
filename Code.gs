@@ -28,13 +28,6 @@ class Galat extends Error {
   }
 }
 
-/*
-  Skema tabel. Format tiap kolom: "nama:tipe"
-    T = teks wajib ('' bila kosong)   t = teks opsional (null bila kosong)
-    n = angka                         b = boolean (disimpan "1"/"0")
-    d = tanggal/waktu opsional (ISO)  D = tanggal/waktu wajib
-  Semua sel disimpan sebagai TEKS agar Sheets tidak menafsirkan isi sebagai rumus, tanggal, atau angka.
-*/
 var SKEMA = {
   Pengguna: ["id:T", "nama:T", "email:T", "passwordHash:T", "role:T", "sekolah:T", "kota:t", "negara:T", "bahasa:T", "timId:t", "versiSesi:n", "createdAt:D"],
   Misi: ["id:T", "kategori:T", "kesulitan:T", "menit:n", "poin:n", "judulId:T", "judulEn:T", "ringkasId:T", "ringkasEn:T", "tujuanId:T", "tujuanEn:T", "langkah:T", "aktif:b", "urutan:n", "createdAt:D"],
@@ -44,11 +37,6 @@ var SKEMA = {
   PercobaanLogin: ["kunci:T", "jumlah:n", "kunciSampai:d", "terakhir:D"],
 };
 
-// kolom kunci utama tiap tabel (kebanyakan "id")
-var KUNCI_TABEL = { PercobaanLogin: "kunci" };
-
-// ===== Util.gs =====
-// ===== Tanggal (semua dihitung dalam WIB, UTC+7) =====
 
 function sekarangIso() {
   return new Date(_jam.sekarang()).toISOString();
@@ -58,7 +46,6 @@ function hariIniWib() {
   return new Date(_jam.sekarang() + 7 * 3600000).toISOString().slice(0, 10);
 }
 
-// "YYYY-MM-DD" -> epoch ms (tengah malam UTC); NaN bila tidak valid
 function tanggalKeMs(s) {
   if (typeof s !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return NaN;
   var ms = Date.parse(s + "T00:00:00.000Z");
@@ -80,19 +67,11 @@ function rentangHari(dari, sampai) {
   return hasil;
 }
 
-// bulan "YYYY-MM" menurut WIB dari waktu ISO
 function bulanWib(iso) {
   return new Date(Date.parse(iso) + 7 * 3600000).toISOString().slice(0, 7);
 }
 
-// ===== Pembersihan teks (cegah penyisipan skrip pada kolom komentar, nama, dll.) =====
 
-/*
-  Teks biasa tidak boleh membawa markup. Urutan: normalisasi NFKC (tanda "<" versi lebar penuh ikut
-  menjadi "<" lalu terbuang), buang karakter kontrol dan pengarah-teks tersembunyi, buang blok
-  <script>/<style>/..., buang semua tag, buang sisa "<" dan ">", netralkan skema javascript:.
-  React juga meng-escape saat tampil; ini lapisan kedua.
-*/
 function bersihkanTeks(nilai, banyakBaris) {
   var s = String(nilai);
   if (s.normalize) s = s.normalize("NFKC");
@@ -109,8 +88,6 @@ function bersihkanTeks(nilai, banyakBaris) {
   return s.trim();
 }
 
-// ===== Validasi masukan (semua masukan pengguna lewat sini sebelum dipakai) =====
-
 var RE_EMAIL = /^[^\s@<>"',;:\\]+@[^\s@<>"',;:\\]+\.[^\s@<>"',;:\\]+$/;
 
 function cekNilai(a, v) {
@@ -124,7 +101,6 @@ function cekNilai(a, v) {
       return s;
     }
     case "mentah": {
-      // kata sandi: tidak di-trim atau diubah sama sekali
       if (typeof v !== "string") throw new Galat(400, "format tidak sesuai");
       if (a.min && v.length < a.min) throw new Galat(400, "minimal " + a.min + " karakter");
       if (a.maks && v.length > a.maks) throw new Galat(400, "maksimal " + a.maks + " karakter");
@@ -164,11 +140,6 @@ function cekNilai(a, v) {
   throw new Error("Aturan validasi tidak dikenal: " + a.t);
 }
 
-/*
-  validasi(data, skema): kembalikan objek bersih berisi HANYA kolom yang ada di skema.
-  Kolom lain di data diabaikan (mencegah mass-assignment seperti role/status).
-  Aturan: {t, opsional, kosongBoleh, min, maks, ...}
-*/
 function validasi(data, skema) {
   var hasil = {};
   var galat = [];
@@ -192,8 +163,6 @@ function validasi(data, skema) {
   if (galat.length) throw new Galat(400, galat.join("; "));
   return hasil;
 }
-
-// ===== Pembantu umum =====
 
 function bandingAman(a, b) {
   a = String(a);
@@ -268,19 +237,16 @@ function buatCsv(header, baris, pemisah) {
   );
 }
 
-// ===== Pembantu tambahan =====
 
 // tanggal tanpa jam ("YYYY-MM-DD") disimpan sebagai tengah malam UTC agar tidak bergeser zona waktu
 function tglKeIso(tgl) {
   return tgl + "T00:00:00.000Z";
 }
 
-// tanggal kalender WIB dari waktu ISO
 function tglWib(iso) {
   return new Date(Date.parse(iso) + 7 * 3600000).toISOString().slice(0, 10);
 }
 
-// nama pengguna untuk ditampilkan di data orang lain (hanya kolom nama, melewati RLS dengan sengaja)
 function namaPengguna(id) {
   var u = dbSistem(function () {
     return dbSatu("Pengguna", "id", id);
@@ -296,19 +262,6 @@ function tanpaIsi() {
   return { status: 204, data: null };
 }
 
-// ===== Db.gs =====
-/*
-  Lapisan data di atas Google Spreadsheet.
-
-  Semua akses data lewat sini, dan SETIAP baca/tulis diperiksa kebijakan RLS (lihat Rls.gs) menurut
-  sesi pengguna yang sedang berjalan. Tanpa sesi dan di luar Db.sistem(), akses ditolak (gagal tertutup).
-
-  Ada dua perlindungan injeksi untuk Sheets (padanan "query berparameter"):
-  1. Tidak ada bahasa kueri sama sekali: baris dicari dengan perbandingan nilai di kode, bukan dengan
-     merangkai teks perintah.
-  2. Injeksi rumus: sel teks diawali = + - @ diberi tanda petik, dan kolom diformat teks ("@"), sehingga
-     =IMPORTXML(...), =HYPERLINK(...), dll. tersimpan sebagai teks biasa.
-*/
 
 var _DB = { cache: {}, sistem: 0, sesi: null, ss: null };
 
@@ -335,7 +288,6 @@ function dbKolom(tabel) {
   });
 }
 
-// ----- konversi sel <-> nilai -----
 
 function amanSel(teks) {
   return /^[=+\-@\t\r]/.test(teks) ? "'" + teks : teks;
@@ -361,7 +313,6 @@ function dariSel(sel, tipe) {
   return String(v);
 }
 
-// ----- baca -----
 
 function dbBacaMentah(tabel) {
   if (_DB.cache[tabel]) return _DB.cache[tabel];
@@ -378,7 +329,6 @@ function dbBacaMentah(tabel) {
       kolom.forEach(function (c, j) {
         o[c.k] = dariSel(r[j], c.tipe);
       });
-      // nomor baris di sheet; tidak enumerable agar tidak ikut tersalin/terkirim
       Object.defineProperty(o, "_baris", { value: i + 2, enumerable: false });
       baris.push(o);
     });
@@ -426,7 +376,6 @@ function dbId(tabel, id) {
   return dbSatu(tabel, KUNCI_TABEL[tabel] || "id", id);
 }
 
-// ----- tulis (selalu dipanggil di dalam kunci skrip, lihat denganKunci) -----
 
 function dbBaris(tabel, obj) {
   return dbKolom(tabel).map(function (c) {
@@ -500,8 +449,6 @@ function dbHapus(tabel, id) {
   delete _DB.cache[tabel];
 }
 
-// Semua penulisan diserialkan: dua permintaan tidak boleh menulis bersamaan
-// (mencegah pinjaman ganda untuk unit terakhir dan balapan pada penghitung login)
 function denganKunci(fn) {
   var kunci = LockService.getScriptLock();
   kunci.waitLock(30000);
@@ -513,21 +460,6 @@ function denganKunci(fn) {
   }
 }
 
-// ===== Rls.gs =====
-/*
-  Row Level Security untuk Sheets. Google Sheets tidak punya RLS bawaan, jadi kebijakan ditegakkan
-  di SATU tempat ini dan dipaksa oleh lapisan data (Db.gs) pada setiap baca dan tulis:
-
-  - rlsBaca(tabel, sesi, baris): baris boleh dilihat sesi ini?
-  - rlsTulis(tabel, sesi, lama, baru, op): perubahan ini boleh dilakukan? (lama = null untuk tambah,
-    baru = null untuk hapus)
-
-  Kode yang memang perlu melihat data lintas pengguna (papan tim, daftar misi publik) memakai dbSistem(),
-  setara "SECURITY DEFINER" di Postgres, dan hanya mengembalikan kolom yang aman.
-
-  PENTING: ini hanya berlaku untuk akses lewat aplikasi. Siapa pun yang punya akses edit ke
-  Spreadsheet atau Drive-nya melihat semuanya. Jangan bagikan file itu ke siapa pun.
-*/
 
 function rlsAdmin(s) {
   return s.role === "ADMIN";
@@ -569,15 +501,6 @@ function rlsTulis(tabel, s, lama, baru, op) {
   }
 }
 
-// ===== Keamanan.gs =====
-// ===== Hash sandi =====
-/*
-  Apps Script tidak menyediakan bcrypt/argon2/PBKDF2. Skema di sini: HMAC-SHA256 berulang (APP.ITERASI
-  putaran) dengan garam acak per pengguna dan "pepper" rahasia dari Script Properties. Format tersimpan:
-  hmac1$<iterasi>$<garam>$<hash>. Jumlah putaran ikut tersimpan sehingga bisa dinaikkan nanti.
-  Sandi tidak pernah disimpan atau dicatat dalam bentuk asli.
-*/
-
 function turunkanSandi(sandi, garam, iterasi) {
   var pepper = prop("PEPPER");
   if (!pepper) throw new Error("PEPPER belum diset. Jalankan siapkan().");
@@ -599,7 +522,6 @@ function cekSandi(sandi, tersimpan) {
   return bandingAman(turunkanSandi(sandi, p[2], iterasi), p[3]);
 }
 
-// hash pura-pura agar waktu respons tetap sama saat email tidak terdaftar
 var _hashPalsu = null;
 function cekSandiPalsu(sandi) {
   if (!_hashPalsu) _hashPalsu = hashSandi(acakHeks(8));
@@ -607,7 +529,6 @@ function cekSandiPalsu(sandi) {
   return false;
 }
 
-// ===== Token sesi (HMAC, tanpa pustaka luar) =====
 
 function buatToken(user) {
   var payload = { u: user.id, r: user.role, v: user.versiSesi, e: Math.floor(_jam.sekarang() / 1000) + APP.SESI_JAM * 3600 };
@@ -616,7 +537,6 @@ function buatToken(user) {
   return isi + "." + tanda;
 }
 
-// kembalikan payload bila tanda tangan benar dan belum kedaluwarsa; selain itu null
 function bacaToken(token) {
   if (typeof token !== "string" || token.length > 600) return null;
   var p = token.split(".");
@@ -632,7 +552,6 @@ function bacaToken(token) {
   }
 }
 
-// ===== Pembatas percobaan (login 4x gagal -> kunci 10 menit) =====
 
 function batasCek(kunci) {
   var r = dbSistem(function () {
@@ -644,7 +563,6 @@ function batasCek(kunci) {
   }
 }
 
-// catat satu kegagalan; kembalikan true bila kegagalan ini memicu penguncian
 function batasCatat(kunci, maks) {
   return dbSistem(function () {
     var sekarang = _jam.sekarang();
@@ -671,7 +589,6 @@ function batasReset(kunci) {
   });
 }
 
-// pembatas umum (mis. pendaftaran): maks N kejadian per jendela menit; dicatat di sheet yang sama
 function batasKejadian(kunci, maks, menit) {
   return dbSistem(function () {
     var sekarang = _jam.sekarang();
@@ -689,10 +606,6 @@ function batasKejadian(kunci, maks, menit) {
   });
 }
 
-// ===== Berkas.gs =====
-// ===== Berkas di Google Drive =====
-// Berkas disimpan di folder Drive pribadi (FOLDER_ID) dan TIDAK dibagikan. Satu-satunya jalan baca
-// adalah GET /berkas/:id yang memeriksa RLS dulu. Basis data hanya menyimpan "/berkas/<id>".
 
 var TIPE_BERKAS = { "image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp", "application/pdf": ".pdf" };
 
@@ -709,7 +622,6 @@ function tipeDariIsi(b) {
   return null;
 }
 
-// diizinkan: daftar tipe yang boleh untuk kolom ini
 function simpanBerkas(berkas, diizinkan, jenis, pemilikId) {
   if (!berkas) return null;
   if (typeof berkas.base64 !== "string" || !berkas.base64) throw new Galat(400, "Berkas tidak valid");
@@ -762,13 +674,10 @@ function aksiBerkas(c) {
   return { __berkas: { mime: b.mime, nama: b.nama, base64: Utilities.base64Encode(blob.getBytes()) } };
 }
 
-// ===== Auth.gs =====
-// ===== Akun: masuk, daftar, profil =====
 
 var SKEMA_SANDI = { t: "mentah", min: 8, maks: 72 };
 var BAHASA = ["id", "en"];
 
-// bentuk pengguna yang boleh keluar dari server: tanpa hash sandi dan versi sesi
 function bentukPengguna(u) {
   return {
     id: u.id,
@@ -797,7 +706,6 @@ function aksiLogin(c) {
   var kunciEmail = "e:" + sha256Heks(d.email);
   var kunciIp = c.ip ? "i:" + sha256Heks(String(c.ip)) : null;
 
-  // sudah terkunci: tolak tanpa memeriksa sandi sama sekali
   batasCek(kunciEmail);
   if (kunciIp) batasCek(kunciIp);
 
