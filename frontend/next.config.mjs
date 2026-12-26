@@ -1,7 +1,7 @@
-/** @type {import('next').NextConfig} */
+
 const nextConfig = {
   reactStrictMode: true,
-  poweredByHeader: false, // jangan umumkan "X-Powered-By: Next.js"
+  poweredByHeader: false, /
   async headers() {
     return [
       {
