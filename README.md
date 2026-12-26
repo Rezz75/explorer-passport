@@ -21,6 +21,15 @@ Paspor digital Young Explorers Network (YEN) untuk lomba WebDev IDN IT Fest 2026
 
 Aksesibilitas: tautan lompat, fokus terlihat, label ARIA, kontras WCAG AA, `prefers-reduced-motion`. Daftar misi dan tim disimpan di localStorage agar tetap terbuka saat sinyal lemah (bukan service worker, jadi tidak penuh offline).
 
+## Arsitektur
+
+```
+Browser ──► Next.js (/api/* proxy, server-only) ──► Google Apps Script (web app) ──► Google Sheets + Google Drive
+```
+
+- Browser hanya memanggil `/api/*` di domain yang sama. URL Apps Script dan kunci API ada di environment variable server (`APPS_SCRIPT_URL`, `APPS_SCRIPT_KEY`) dan tidak pernah masuk kode frontend.
+- Seluruh logika aplikasi berjalan di Apps Script (`apps-script/`). Sheets adalah database, Drive menyimpan foto bukti di folder privat.
+
 
 ## Menjalankan frontend
 
