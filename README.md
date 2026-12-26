@@ -17,7 +17,7 @@ Paspor digital Young Explorers Network (YEN) untuk lomba WebDev IDN IT Fest 2026
 | Papan Tim (gabung tim lintas sekolah, peringkat poin) | `src/app/tim/page.tsx` |
 | Tentang YEN | `src/app/tentang/page.tsx` |
 | Kartu ungkapan harian (belajar bahasa) | `src/app/ungkapan/page.tsx` |
-| Dasbor pengurus (opsional) | `src/app/pengurus/page.tsx` |
+| Dasbor pengurus | `src/app/pengurus/page.tsx` |
 
 Aksesibilitas: tautan lompat, fokus terlihat, label ARIA, kontras WCAG AA, `prefers-reduced-motion`. Daftar misi dan tim disimpan di localStorage agar tetap terbuka saat sinyal lemah (bukan service worker, jadi tidak penuh offline).
 
@@ -45,8 +45,3 @@ npm run dev
 | Sesi | Cookie httpOnly, SameSite=Lax, Secure di produksi, 8 jam; ganti sandi mematikan sesi lama |
 | Unggahan | Maks 5 MB, daftar tipe yang diizinkan, cek magic byte, simpan di Drive privat, baca lewat `/berkas/:id` dengan cek RLS |
 
-Frontend belum diuji build di lingkungan pembuatnya; jalankan `npm run build` dan perbaiki bila ada galat tipe.
-
-## Catatan lomba
-
-Bantuan AI dalam pembuatan proyek ini wajib dicantumkan di proposal. Proposal PDF, surat orisinalitas, dan video pitch disiapkan tim sendiri (batas 30 Des 2026, 23:59 WIB).
